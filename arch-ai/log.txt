@@ -1,0 +1,77 @@
+Arch AI — what the app can do, and what still needs to be done
+Updated from the code in Documents\arch-ai and the project synopsis in Downloads.
+
+The Gemini key is already wired. On startup the app copies Downloads\api.txt into this project's .env when .env has no key yet. Settings can replace the key and the model. The default model is gemini-3.8-flash. The key itself is not written in this file.
+
+
+WHAT THE APP CAN DO NOW
+
+Arch AI is a local desktop workspace for the first stage of a software project, before production code. It is a Python app (CustomTkinter) with a SQLite database at data\arch.db. Launch it with run.bat or: python -m arch_ai
+
+Projects
+- Create, rename, and delete projects. Each project has a short summary.
+- Switching projects saves the open summary, document, and diagram.
+- Overview shows document, diagram, teammate, and open-task counts.
+
+Gemini planning
+- Paste a project idea and generate a first plan in one pass.
+- That plan fills the summary, the planning documents, one system diagram, starter tasks, and role titles the team can rename later.
+- Quota and rate-limit errors are reported as "out of tokens" instead of a raw API dump.
+
+Documents
+- Seven kinds: Project brief, Requirements, Architecture, Design notes, API plan, Decisions, Notes.
+- Edit and save them by hand.
+- Draft a document from the project context, or revise the current text with an optional extra instruction.
+
+Diagrams
+- Kinds: flowchart, C4, ERD, sequence.
+- Canvas: add boxes, rename them, change shape, add ERD fields, connect boxes, drag to rearrange, delete.
+- Generate a diagram from a written instruction, or start from an empty canvas.
+- Show Mermaid, paste Mermaid back onto the canvas, and export a .mmd file.
+
+Team and work
+- Add, update, and remove teammates (name, role, email, notes).
+- Ask Gemini to suggest 3 to 6 starting roles.
+- Assign tasks with priority (high, medium, low), an optional due date, and an optional teammate.
+- Ask Gemini to suggest 6 to 12 first-stage tasks.
+- Cycle a task through todo, doing, and done, or remove it.
+
+Attendance
+- Mark each teammate present, absent, late, or leave for a chosen day.
+- Save the day and read a recent attendance log.
+
+Data stays on this machine except for the Gemini calls. Documents, diagrams, team, tasks, and attendance are stored in SQLite.
+
+
+WHAT STILL NEEDS TO BE DONE
+
+
+1. Offline AI, which the synopsis promises
+   Today every generation goes to Gemini in the cloud. The synopsis says inference stays on the machine (Ollama or llama.cpp, quantized Llama / Qwen / Mistral) so designs are not sent out and there is no API quota. That local engine is not built. Until it is, the app needs a network and a working Gemini key.
+
+2. The desktop stack in the synopsis
+   The write-up specifies a Kotlin (Compose) client plus a Python FastAPI or local socket backend. The app is Python and CustomTkinter only. There is no second process and no IPC layer.
+
+3. A real architecture model, not separate notes
+   The synopsis wants one structured model (services, data stores, protocols, entities) that every artifact is derived from. Today the documents, the diagram graph, the tasks, and the roles are stored separately. Editing a box on the canvas does not update the architecture note, the API plan, or the requirements.
+
+4. Diagram compilation the synopsis describes
+   Mermaid text can be shown, parsed, and saved. There is no offline Mermaid renderer to SVG or PNG, no Structurizr DSL, no PlantUML, and no syntax check that repairs broken diagram markup. C4, ERD, and sequence diagrams share one box-and-arrow canvas. They are not formal C4 levels or a checked schema.
+
+5. Generated engineering artifacts
+   The API page is a Markdown sketch, not an OpenAPI or Swagger file. ERD fields can be typed on a box, but the app does not emit SQL DDL. There is no export of the design documents as files, and no JSON sprint backlog file. Mermaid export is the only file export.
+
+6. History, templates, and a project package
+   SQLite keeps the current state. There are no snapshots, no version history, and no templates. A project cannot be exported or imported as a folder another machine can open.
+
+7. Gaps inside the screens that already exist
+   - A task can be added, status-cycled, or deleted. It cannot be edited afterward (title, details, assignee, priority, or due date).
+   - Suggested tasks are always unassigned, even when the team list is filled in.
+   - Attendance has a note column in the database, but the screen never asks for a note and saving a day clears any note that was stored.
+   - Gemini.draft_summary exists in code and is not connected to any button.
+   - There is no README, no automated tests, and no installer beyond run.bat and the local virtual environment.
+
+Suggested order
+- Finish the current desktop loop first: edit tasks, assign suggested work, attendance notes, export the Markdown docs.
+- Then add file outputs the synopsis treats as the product: OpenAPI JSON, SQL DDL from the ERD, and a project export folder.
+- Then decide whether Gemini stays as an optional cloud model or is replaced by a local model, which is the privacy claim in the synopsis.
